@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toko Sepatu Yaser - Yogyakarta</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Notification System -->
+    <div id="notification" class="notification"></div>
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                👟 <span>Toko Sepatu Yaser</span>
+            </div>
+            <div class="nav-menu">
+                <a href="#home" class="nav-link">Beranda</a>
+                <a href="#produk" class="nav-link">Produk</a>
+                <a href="#tentang" class="nav-link">Tentang</a>
+                <a href="#kontak" class="nav-link">Kontak</a>
+                
+                <!-- Loyalty Points Display -->
+                <div class="loyalty-display" id="loyalty-display" style="display:none;">
+                    <span class="points-badge">⭐ <span id="user-points">0</span> Poin</span>
+                    <span class="member-badge" id="member-badge">Bronze</span>
+                </div>
+
+                <!-- Bell Notification Icon -->
+                <button class="btn-notification" onclick="toggleNotificationCenter()">
+                    🔔 <span id="notification-count" class="notification-badge" style="display:none;">0</span>
+                </button>
+
+                <button class="btn-cart" onclick="toggleCart()">🛒 Keranjang (<span id="cart-count">0</span>)</button>
+                
+                <!-- User Profile / Login -->
+                <div id="auth-container" class="auth-container">
+                    <button id="login-btn" class="btn-login" onclick="toggleLoginModal()">🔐 Login</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Sale Banner -->
+    <div id="flash-sale-banner" class="flash-sale-banner" style="display:none;">
+        <div class="flash-sale-content">
+            <div class="flash-sale-text">
+                <span class="flash-icon">⚡ FLASH SALE!</span>
+                <span id="flash-title">Diskon hingga 50%</span>
+            </div>
+            <div class="flash-sale-timer">
+                <div class="timer-item">
+                    <span id="timer-hours" class="timer-value">00</span>
+                    <span class="timer-label">Jam</span>
+                </div>
+                <span class="timer-separator">:</span>
+                <div class="timer-item">
+                    <span id="timer-minutes" class="timer-value">00</span>
+                    <span class="timer-label">Menit</span>
+                </div>
+                <span class="timer-separator">:</span>
+                <div class="timer-item">
+                    <span id="timer-seconds" class="timer-value">00</span>
+                    <span class="timer-label">Detik</span>
+                </div>
+            </div>
+            <button class="flash-sale-btn" onclick="scrollToSection('produk')">Lihat Penawaran</button>
+        </div>
+    </div>
+
+    <!-- Notification Center Modal -->
+    <div id="notification-center" class="modal-overlay" style="display:none;">
+        <div class="modal-content notification-center-modal">
+            <div class="modal-header">
+                <h2>🔔 Pusat Notifikasi</h2>
+                <button class="close-btn" onclick="toggleNotificationCenter()">✕</button>
+            </div>
+            <div id="notifications-list" class="notifications-list">
+                <!-- Notifikasi akan dimuat di sini -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Spin Wheel Modal -->
+    <div id="spin-wheel-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content spin-wheel-content">
+            <button class="close-btn" onclick="toggleSpinWheel()" style="position: absolute; top: 10px; right: 10px;">✕</button>
+            <h2>🎡 Putar Roda Keberuntungan!</h2>
+            <p>Dapatkan diskon spesial setiap hari</p>
+            <div class="spin-wheel-container">
+                <div id="spin-wheel" class="spin-wheel">
+                    <div class="wheel-segment" style="--segment: 0;"><span>5%</span></div>
+                    <div class="wheel-segment" style="--segment: 1;"><span>10%</span></div>
+                    <div class="wheel-segment" style="--segment: 2;"><span>15%</span></div>
+                    <div class="wheel-segment" style="--segment: 3;"><span>20%</span></div>
+                    <div class="wheel-segment" style="--segment: 4;"><span>25%</span></div>
+                    <div class="wheel-segment" style="--segment: 5;"><span>100Rb</span></div>
+                    <div class="wheel-segment" style="--segment: 6;"><span>30%</span></div>
+                    <div class="wheel-segment" style="--segment: 7;"><span>50Rb</span></div>
+                </div>
+                <div class="wheel-pointer"></div>
+            </div>
+            <button id="spin-btn" class="btn-spin" onclick="spinWheel()">PUTAR (1 Kesempatan/Hari)</button>
+            <p class="spin-message" id="spin-message"></p>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content login-modal">
+            <button class="close-btn" onclick="toggleLoginModal()">✕</button>
+            <div class="login-tabs">
+                <button class="tab-btn active" onclick="switchTab('login-tab')">Login</button>
+                <button class="tab-btn" onclick="switchTab('register-tab')">Daftar</button>
+            </div>
+
+            <!-- Login Form -->
+            <div id="login-tab" class="tab-content active">
+                <h2>Masuk ke Akun Anda</h2>
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="login-email" required placeholder="nama@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="login-password" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn-submit">🔓 Login</button>
+                </form>
+                <p class="form-hint">Demo: admin@tokosepatu.com / admin123</p>
+            </div>
+
+            <!-- Register Form -->
+            <div id="register-tab" class="tab-content">
+                <h2>Buat Akun Baru</h2>
+                <form onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label>Nama Lengkap</label>
+                        <input type="text" id="register-name" required placeholder="Nama Anda">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="register-email" required placeholder="nama@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Nomor WhatsApp</label>
+                        <input type="tel" id="register-phone" required placeholder="08xxxxxxxxxx">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="register-password" required placeholder="Min 6 karakter">
+                    </div>
+                    <div class="form-group">
+                        <label>Konfirmasi Password</label>
+                        <input type="password" id="register-confirm" required placeholder="Ulangi password">
+                    </div>
+                    <button type="submit" class="btn-submit">✓ Daftar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>Selamat Datang di Toko Sepatu Yaser</h1>
+            <p>Koleksi sepatu berkualitas terbaik dari Yogyakarta</p>
+            <button class="btn-primary" onclick="scrollToSection('produk')">Lihat Koleksi</button>
+        </div>
+        <div class="floating-boxes">
+            <div class="box box1"></div>
+            <div class="box box2"></div>
+            <div class="box box3"></div>
+        </div>
+    </section>
+
+    <!-- Info Toko Section -->
+    <section class="info-toko">
+        <div class="info-card">
+            <div class="info-icon">📍</div>
+            <h3>Lokasi</h3>
+            <p>Yogyakarta, Indonesia</p>
+        </div>
+        <div class="info-card">
+            <div class="info-icon">👤</div>
+            <h3>Pemilik</h3>
+            <p>Yaser</p>
+        </div>
+        <div class="info-card">
+            <div class="info-icon">⭐</div>
+            <h3>Kualitas</h3>
+            <p>Sepatu Premium Pilihan</p>
+        </div>
+        <div class="info-card">
+            <div class="info-icon">📱</div>
+            <h3>Layanan</h3>
+            <p>Online & Offline</p>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="produk" class="products">
+        <h2>Koleksi Sepatu Kami</h2>
+        <div class="filter-container">
+            <input type="text" id="search-input" class="search-box" placeholder="🔍 Cari sepatu...">
+            <select id="category-filter" class="filter-select">
+                <option value="">Semua Kategori</option>
+                <option value="casual">Casual</option>
+                <option value="sport">Sport</option>
+                <option value="formal">Formal</option>
+                <option value="sneaker">Sneaker</option>
+            </select>
+            <select id="sort-filter" class="filter-select">
+                <option value="default">Urutkan Berdasarkan</option>
+                <option value="harga-asc">Harga Terendah</option>
+                <option value="harga-desc">Harga Tertinggi</option>
+                <option value="nama">Nama A-Z</option>
+                <option value="rating">Rating Tertinggi</option>
+            </select>
+        </div>
+        <div id="products-grid" class="products-grid">
+            <!-- Produk akan dimuat dari database (script.js) -->
+        </div>
+    </section>
+
+    <!-- Product Detail Modal -->
+    <div id="product-detail-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content product-detail-modal">
+            <button class="close-btn" onclick="closeProductDetail()">✕</button>
+            <div class="product-detail-container">
+                <div class="detail-image">
+                    <div id="detail-emoji" style="font-size: 5rem;">👟</div>
+                </div>
+                <div class="detail-info">
+                    <h2 id="detail-name">Nama Produk</h2>
+                    <div class="detail-rating">
+                        <span id="detail-rating">⭐ 4.8</span>
+                        <span id="detail-reviews">(156 ulasan)</span>
+                        <button class="btn-see-reviews" onclick="scrollToReviews()">Lihat Review →</button>
+                    </div>
+                    <div class="detail-price">
+                        <span id="detail-price" class="price">Rp 0</span>
+                        <span id="detail-discount" class="discount" style="display:none;">-50%</span>
+                    </div>
+                    <p id="detail-description"></p>
+                    <div class="detail-options">
+                        <div class="size-selector">
+                            <label>Ukuran:</label>
+                            <select id="size-select" class="size-input">
+                                <option value="">Pilih Ukuran</option>
+                                <option value="36">36</option>
+                                <option value="37">37</option>
+                                <option value="38">38</option>
+                                <option value="39">39</option>
+                                <option value="40">40</option>
+                                <option value="41">41</option>
+                                <option value="42">42</option>
+                                <option value="43">43</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="detail-actions">
+                        <button class="btn-add-detail" onclick="addToCartFromDetail()">🛒 Tambah ke Keranjang</button>
+                        <button class="btn-wishlist-detail" id="wishlist-detail-btn" onclick="toggleWishlistFromDetail()">🤍 Wishlist</button>
+                    </div>
+                </div>
+            </div>
+            <div class="detail-reviews-section">
+                <h3>💬 Ulasan Pelanggan</h3>
+                <div id="reviews-container" class="reviews-container">
+                    <!-- Review akan dimuat di sini -->
+                </div>
+                <div id="add-review-section" class="add-review-section" style="display:none;">
+                    <h4>Beri Review</h4>
+                    <div class="rating-selector">
+                        <label>Rating:</label>
+                        <div class="star-rating" id="review-stars">
+                            <span class="star" onclick="setReviewRating(1)">⭐</span>
+                            <span class="star" onclick="setReviewRating(2)">⭐</span>
+                            <span class="star" onclick="setReviewRating(3)">⭐</span>
+                            <span class="star" onclick="setReviewRating(4)">⭐</span>
+                            <span class="star" onclick="setReviewRating(5)">⭐</span>
+                        </div>
+                        <span id="review-rating-text">0/5</span>
+                    </div>
+                    <textarea id="review-text" placeholder="Tulis review Anda..." class="review-textarea"></textarea>
+                    <button class="btn-submit-review" onclick="submitReview()">Kirim Review</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shopping Cart Modal -->
+    <div id="cart-modal" class="cart-modal">
+        <div class="cart-content">
+            <div class="cart-header">
+                <h2>🛒 Keranjang Belanja</h2>
+                <button class="close-btn" onclick="toggleCart()">✕</button>
+            </div>
+            <div id="cart-items" class="cart-items">
+                <!-- Item keranjang akan ditampilkan di sini -->
+            </div>
+            <div class="cart-summary">
+                <div class="summary-row">
+                    <span>Total Item:</span>
+                    <span id="total-items">0</span>
+                </div>
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span id="subtotal">Rp 0</span>
+                </div>
+                <div class="summary-row">
+                    <span>Diskon:</span>
+                    <span id="discount-total">Rp 0</span>
+                </div>
+                <div class="summary-row">
+                    <span>Ongkir:</span>
+                    <span id="shipping">Rp 0</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total:</span>
+                    <span id="total">Rp 0</span>
+                </div>
+            </div>
+
+            <!-- Payment Method Selection -->
+            <div class="payment-methods">
+                <label>💳 Pilih Metode Pembayaran:</label>
+                <div class="payment-options">
+                    <button class="payment-option active" data-method="whatsapp">
+                        <span class="payment-icon">💬</span>
+                        <span>WhatsApp</span>
+                    </button>
+                    <button class="payment-option" data-method="bank">
+                        <span class="payment-icon">🏦</span>
+                        <span>Transfer Bank</span>
+                    </button>
+                    <button class="payment-option" data-method="ewallet">
+                        <span class="payment-icon">📱</span>
+                        <span>E-Wallet</span>
+                    </button>
+                </div>
+            </div>
+
+            <input type="number" id="shipping-cost" class="shipping-input" placeholder="Masukkan ongkos kirim (Rp)" min="0">
+            <button class="btn-checkout" onclick="checkout()">✓ Checkout</button>
+            <button class="btn-clear" onclick="clearCart()">Kosongkan Keranjang</button>
+        </div>
+    </div>
+
+    <!-- Bank Transfer Modal -->
+    <div id="bank-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content bank-modal">
+            <button class="close-btn" onclick="closeBankModal()">✕</button>
+            <h2>📊 Transfer Bank</h2>
+            <div class="bank-info">
+                <p><strong>Total Pembayaran:</strong> <span id="bank-total-amount">Rp 0</span></p>
+                <hr>
+                <div class="bank-account">
+                    <h4>🏦 BCA</h4>
+                    <p>No. Rekening: <strong>1234567890</strong></p>
+                    <p>Atas Nama: <strong>YASER</strong></p>
+                </div>
+                <div class="bank-account">
+                    <h4>🏦 Mandiri</h4>
+                    <p>No. Rekening: <strong>0987654321</strong></p>
+                    <p>Atas Nama: <strong>YASER</strong></p>
+                </div>
+                <hr>
+                <p class="bank-note">Setelah transfer, hubungi kami via WhatsApp dengan bukti pembayaran</p>
+                <button class="btn-whatsapp-confirm" onclick="whatsappConfirmTransfer()">
+                    💬 Konfirmasi via WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- E-Wallet Modal -->
+    <div id="ewallet-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content ewallet-modal">
+            <button class="close-btn" onclick="closeEwalletModal()">✕</button>
+            <h2>📱 E-Wallet</h2>
+            <p><strong>Total Pembayaran:</strong> <span id="ewallet-total-amount">Rp 0</span></p>
+            <div class="ewallet-options">
+                <button class="ewallet-option" onclick="processEwallet('gcash')">
+                    <span class="emoji">💳</span>
+                    <span>GCash</span>
+                </button>
+                <button class="ewallet-option" onclick="processEwallet('ovo')">
+                    <span class="emoji">🟣</span>
+                    <span>OVO</span>
+                </button>
+                <button class="ewallet-option" onclick="processEwallet('dana')">
+                    <span class="emoji">🟠</span>
+                    <span>Dana</span>
+                </button>
+                <button class="ewallet-option" onclick="processEwallet('linkaja')">
+                    <span class="emoji">🔗</span>
+                    <span>LinkAja</span>
+                </button>
+            </div>
+            <p class="ewallet-note">Anda akan dialihkan ke aplikasi/website untuk menyelesaikan pembayaran</p>
+        </div>
+    </div>
+
+    <!-- About Section -->
+    <section id="tentang" class="about">
+        <h2>Tentang Toko Sepatu Yaser</h2>
+        <div class="about-content">
+            <div class="about-text">
+                <h3>Kualitas Terbaik untuk Anda</h3>
+                <p>Toko Sepatu Yaser menyediakan koleksi sepatu berkualitas tinggi dengan harga terjangkau. Kami berkomitmen memberikan produk terbaik dan pelayanan excellent kepada setiap pelanggan.</p>
+                <ul class="about-list">
+                    <li>✓ Sepatu original dan bergaransi</li>
+                    <li>✓ Berbagai pilihan gaya dan ukuran</li>
+                    <li>✓ Harga kompetitif</li>
+                    <li>✓ Pengiriman cepat ke seluruh Indonesia</li>
+                    <li>✓ Garansi kepuasan 100%</li>
+                </ul>
+            </div>
+            <div class="about-image">
+                <div class="about-placeholder">👟</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="kontak" class="contact">
+        <h2>Hubungi Kami</h2>
+        <div class="contact-container">
+            <div class="contact-info">
+                <div class="contact-item">
+                    <span class="contact-icon">📍</span>
+                    <div>
+                        <h4>Alamat</h4>
+                        <p>Yogyakarta, Indonesia</p>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-icon">📱</span>
+                    <div>
+                        <h4>WhatsApp</h4>
+                        <p><a href="https://wa.me/088989833992" target="_blank">088989833992 (klik untuk hubungi)</a></p>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-icon">📧</span>
+                    <div>
+                        <h4>Email</h4>
+                        <p>yaser@tokosepatu.com</p>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-icon">🕐</span>
+                    <div>
+                        <h4>Jam Operasional</h4>
+                        <p>Senin - Minggu: 09:00 - 21:00</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>👟 Toko Sepatu Yaser</h4>
+                <p>Toko sepatu berkualitas di Yogyakarta</p>
+            </div>
+            <div class="footer-section">
+                <h4>Menu</h4>
+                <ul>
+                    <li><a href="#home">Beranda</a></li>
+                    <li><a href="#produk">Produk</a></li>
+                    <li><a href="#tentang">Tentang</a></li>
+                    <li><a href="#kontak">Kontak</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Akun</h4>
+                <ul>
+                    <li><a href="#" onclick="toggleLoginModal()">Login</a></li>
+                    <li><a href="#" onclick="showAchievements()">Badge & Reward</a></li>
+                    <li><a href="#" onclick="showReferralCode()">Ajak Teman</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Ikuti Kami</h4>
+                <div class="social-links">
+                    <a href="#">Facebook</a>
+                    <a href="#">Instagram</a>
+                    <a href="#">TikTok</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Toko Sepatu Yaser. Semua hak cipta dilindungi.</p>
+        </div>
+    </footer>
+
+    <!-- Admin Dashboard Modal -->
+    <div id="admin-dashboard" class="modal-overlay" style="display:none;">
+        <div class="modal-content admin-dashboard-modal">
+            <button class="close-btn" onclick="closeAdminDashboard()">✕</button>
+            <div class="dashboard-tabs">
+                <button class="dashboard-tab-btn active" onclick="switchDashboardTab('stats')">📊 Statistik</button>
+                <button class="dashboard-tab-btn" onclick="switchDashboardTab('orders')">📦 Pesanan</button>
+                <button class="dashboard-tab-btn" onclick="switchDashboardTab('products')">🛍️ Produk</button>
+            </div>
+
+            <!-- Statistics Tab -->
+            <div id="stats-tab" class="dashboard-tab-content active">
+                <h3>📈 Statistik Penjualan</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h4>Total Penjualan</h4>
+                        <p class="stat-value" id="total-sales">Rp 0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Total Pesanan</h4>
+                        <p class="stat-value" id="total-orders">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Total Pelanggan</h4>
+                        <p class="stat-value" id="total-customers">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Produk Terjual</h4>
+                        <p class="stat-value" id="total-items-sold">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders Tab -->
+            <div id="orders-tab" class="dashboard-tab-content">
+                <h3>📦 Daftar Pesanan</h3>
+                <div id="orders-list" class="orders-list">
+                    <!-- Pesanan akan dimuat di sini -->
+                </div>
+            </div>
+
+            <!-- Products Tab -->
+            <div id="products-tab" class="dashboard-tab-content">
+                <h3>🛍️ Kelola Produk</h3>
+                <button class="btn-add-product" onclick="toggleAddProductModal()">➕ Tambah Produk</button>
+                <div id="admin-products-list" class="admin-products-list">
+                    <!-- Produk akan dimuat di sini -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div id="add-product-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content add-product-modal">
+            <button class="close-btn" onclick="toggleAddProductModal()">✕</button>
+            <h2>➕ Tambah Produk Baru</h2>
+            <form onsubmit="handleAddProduct(event)">
+                <div class="form-group">
+                    <label>Nama Produk</label>
+                    <input type="text" id="product-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Kategori</label>
+                    <select id="product-category" required>
+                        <option value="">Pilih Kategori</option>
+                        <option value="casual">Casual</option>
+                        <option value="sport">Sport</option>
+                        <option value="formal">Formal</option>
+                        <option value="sneaker">Sneaker</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Harga (Rp)</label>
+                    <input type="number" id="product-price" required>
+                </div>
+                <div class="form-group">
+                    <label>Deskripsi</label>
+                    <textarea id="product-description" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Emoji</label>
+                    <input type="text" id="product-emoji" value="👟" maxlength="2">
+                </div>
+                <button type="submit" class="btn-submit">Simpan Produk</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Referral Modal -->
+    <div id="referral-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content referral-modal">
+            <button class="close-btn" onclick="closeReferralModal()">✕</button>
+            <h2>🎁 Ajak Teman & Dapatkan Bonus</h2>
+            <div class="referral-content">
+                <div class="referral-info">
+                    <h4>Kode Referral Anda:</h4>
+                    <div class="referral-code-box">
+                        <input type="text" id="referral-code" readonly class="referral-code-input">
+                        <button class="btn-copy" onclick="copyReferralCode()">📋 Copy</button>
+                    </div>
+                    <p class="referral-text">Bagikan kode ini kepada teman untuk mendapatkan bonus setiap transaksi</p>
+                </div>
+                <div class="referral-bonus">
+                    <h4>Bonus yang Didapat:</h4>
+                    <ul class="bonus-list">
+                        <li>✓ Anda: <strong>50 Poin</strong> setiap referral membeli</li>
+                        <li>✓ Teman Anda: <strong>20 Poin</strong> untuk pembelian pertama</li>
+                        <li>✓ Unlimited! Tidak ada batasan jumlah referral</li>
+                    </ul>
+                </div>
+                <div class="referral-stats">
+                    <h4>Statistik Referral:</h4>
+                    <p>Total Referral: <strong id="total-referrals">0</strong></p>
+                    <p>Bonus Diterima: <strong id="referral-bonus-earned">0 Poin</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Tracking Modal -->
+    <div id="order-tracking-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content order-tracking-modal">
+            <button class="close-btn" onclick="closeOrderTracking()">✕</button>
+            <h2>📍 Pelacakan Pesanan</h2>
+            <div class="order-tracking-content">
+                <div class="tracking-header">
+                    <div class="tracking-order-info">
+                        <p><strong>No. Pesanan:</strong> <span id="tracking-order-id">-</span></p>
+                        <p><strong>Tanggal:</strong> <span id="tracking-order-date">-</span></p>
+                        <p><strong>Total:</strong> <span id="tracking-order-total">Rp 0</span></p>
+                    </div>
+                </div>
+
+                <div class="tracking-timeline">
+                    <div class="timeline-item" id="timeline-confirmed">
+                        <div class="timeline-marker confirmed"></div>
+                        <div class="timeline-info">
+                            <h4>✓ Pesanan Dikonfirmasi</h4>
+                            <p id="timeline-confirmed-time">-</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item" id="timeline-packed">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-info">
+                            <h4>📦 Sedang Dikemas</h4>
+                            <p id="timeline-packed-time">-</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item" id="timeline-shipped">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-info">
+                            <h4>🚚 Dalam Pengiriman</h4>
+                            <p id="timeline-shipped-time">-</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item" id="timeline-delivered">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-info">
+                            <h4>✅ Sudah Diterima</h4>
+                            <p id="timeline-delivered-time">Estimasi: <span id="estimated-delivery">-</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tracking-notes">
+                    <h4>📝 Catatan Pengiriman</h4>
+                    <p id="tracking-notes-text">Paket sedang disiapkan untuk pengiriman</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievements Modal -->
+    <div id="achievements-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content achievements-modal">
+            <button class="close-btn" onclick="closeAchievements()">✕</button>
+            <h2>🏆 Badge & Achievement</h2>
+            <div class="achievements-container">
+                <div class="achievement-section">
+                    <h4>Member Level</h4>
+                    <div id="member-levels" class="member-levels">
+                        <!-- Level akan ditampilkan di sini -->
+                    </div>
+                </div>
+                <div class="achievement-section">
+                    <h4>Badge Khusus</h4>
+                    <div id="special-badges" class="special-badges">
+                        <!-- Badge akan ditampilkan di sini -->
+                    </div>
+                </div>
+                <div class="achievement-section">
+                    <h4>Leaderboard Top Spender</h4>
+                    <div id="leaderboard" class="leaderboard">
+                        <!-- Leaderboard akan ditampilkan di sini -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="gamification.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
